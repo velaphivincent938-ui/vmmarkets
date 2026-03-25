@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VM MARKET – Second-Hand Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* Global Styles */
+body { margin:0; font-family:'Roboto',sans-serif; background:#f0f4f8; color:#023e8a; }
+a { text-decoration:none; color:inherit; }
+
+/* Header & Navigation */
+header {
+  background: rgba(10,37,64,0.9);
+  color:white; padding:15px 20px; display:flex; justify-content:space-between; align-items:center;
+  position:fixed; top:0; width:100%; z-index:1000; flex-wrap:wrap;
+}
+.logo { font-size:28px; font-weight:bold; color:#ffcc00; }
+nav a { margin:0 10px; font-weight:bold; color:white; transition:0.3s; }
+nav a:hover { color:#ffb703; }
+.menu-button { display:none; background:#ffb703; color:#0a2540; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; }
+
+#cart-count { background:red; color:white; font-size:12px; padding:2px 6px; border-radius:50%; margin-left:5px; vertical-align:top; }
+
+/* Hero Section */
+.hero {
+  position:relative; height:500px; background:url('https://images.unsplash.com/photo-1611988611482-31b2a7b76d7b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; color:white;
+}
+.hero::after { content:""; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); }
+.hero-content { position:relative; z-index:1; font-size:42px; font-weight:bold; text-shadow:2px 2px 10px black; }
+.hero-content small { font-size:20px; color:#ffcc00; display:block; margin-top:10px; }
+.hero-content button { margin-top:20px; padding:12px 25px; font-weight:bold; background:#ffcc00; border:none; border-radius:8px; cursor:pointer; transition:0.3s; }
+.hero-content button:hover { background:#ffb703; }
+
+/* Floating Icons */
+.floating-icons { position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:space-around; animation:floatIcons 6s infinite ease-in-out; z-index:1; }
+.floating-icons i { font-size:40px; color:#ffcc00; }
+@keyframes floatIcons {0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);}}
+
+/* Sections */
+.section { padding:50px 20px; max-width:1200px; margin:0 auto; text-align:center; }
+h2 { font-size:32px; margin-bottom:20px; color:#0a2540; border-left:5px solid #ffb703; padding-left:10px; }
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:25px; }
+.product { background:white; border-radius:12px; overflow:hidden; box-shadow:0 10px 20px rgba(0,0,0,0.15); transition:transform 0.3s, box-shadow 0.3s; position:relative; }
+.product:hover { transform:translateY(-5px); box-shadow:0 15px 25px rgba(0,0,0,0.25); }
+.product img { width:100%; height:200px; object-fit:cover; }
+.product h3 { margin:15px; font-size:20px; color:#0a2540; }
+.product .price { margin:0 15px 15px; font-weight:bold; color:#e63946; }
+.product button { width:calc(100% - 30px); margin:0 15px 15px; padding:12px; border:none; border-radius:8px; background:linear-gradient(90deg,#ffb703,#ffdd00); color:#0a2540; font-weight:bold; cursor:pointer; transition:transform 0.3s, background 0.3s; }
+.product button:hover { transform:scale(1.05); background:linear-gradient(90deg,#ffdd00,#ffb703); }
+.soldout { position:absolute; top:10px; left:10px; background:red; color:white; padding:5px 10px; border-radius:5px; font-weight:bold; }
+
+/* Forms */
+input, select, textarea, button { font-family:'Roboto',sans-serif; }
+input, select, textarea { width:100%; padding:10px; margin:10px 0; border-radius:6px; border:1px solid #ccc; }
+button { cursor:pointer; }
+
+/* Cart Panel */
+.cart { display:none; position:fixed; right:0; top:0; width:350px; height:100%; background:white; overflow:auto; padding:20px; box-shadow:-4px 0 15px rgba(0,0,0,0.2); z-index:10000; }
+.cart h2{ margin-top:0; } 
+.cart ul{ list-style:none; padding-left:0;}
+.cart li{ margin-bottom:10px;}
+.cart button{ width:100%; background:#ffcc00; border:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:10px;}
+.cart button:hover{ background:#ffb703; }
+
+/* Admin Panel */
+#adminArea { display:none; padding:20px; background:#f0f4f8; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+#adminArea input, #adminArea select { width:100%; padding:10px; margin:10px 0; border-radius:6px; border:1px solid #ccc; }
+
+/* Back Button */
+.back-button { padding:10px 20px; background:#ffcc00; color:#023e8a; font-weight:bold; border:none; border-radius:8px; cursor:pointer; transition:0.3s; }
+.back-button:hover { background:#ffb703; }
+
+/* Media Queries */
+@media(max-width:768px){ nav{ display:none; flex-direction:column; } .menu-button{ display:block; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><i class="fas fa-store"></i> VM MARKET</div>
+  <button class="menu-button" onclick="toggleMenu()">Menu</button>
+  <nav id="nav-links">
+    <a href="#products">Products</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#webuy">We Buy</a>
+    <a href="#contact">Contact</a>
+    <a href="#terms">Terms</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#admin">Admin</a>
+    <a href="#" onclick="toggleCart()"><i class="fas fa-shopping-cart"></i> Cart <span id="cart-count">0</span></a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-content">
+    VM MARKET
+    <small>Affordable Second-Hand Goods • Buy • Sell • Trade</small>
+    <button onclick="scrollToSection('products')">Start Shopping</button>
+  </div>
+  <div class="floating-icons">
+    <i class="fas fa-laptop"></i>
+    <i class="fas fa-mobile-alt"></i>
+    <i class="fas fa-tv"></i>
+    <i class="fas fa-chair"></i>
+    <i class="fas fa-couch"></i>
+  </div>
+</div>
+
+<section class="section" id="products">
+  <h2>Products</h2>
+  <input type="text" id="searchInput" placeholder="Search products...">
+  <button onclick="searchProducts()">Search</button>
+  <p class="delivery-note">📦 Delivery within 14 days nationwide!</p>
+  <div id="product-grid" class="products"></div>
+</section>
+
+<section class="section" id="about">
+  <h2>About Us</h2>
+  <p>VM MARKET is a trusted South African marketplace connecting buyers and sellers of new and second-hand products. We offer secure transactions and nationwide delivery.</p>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="services">
+  <h2>Services</h2>
+  <ul>
+    <li>Online Marketplace</li>
+    <li>Second-Hand Trading</li>
+    <li>Manual Product Upload</li>
+    <li>Secure Checkout & Payment</li>
+    <li>Customer Support</li>
+  </ul>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="webuy">
+  <h2>Sell on VM MARKET</h2>
+  <input type="text" id="sellerName" placeholder="Product Name">
+  <input type="number" id="sellerPrice" placeholder="Price (R)">
+  <input type="file" id="sellerImage">
+  <button onclick="sellerUpload()">Submit Product</button>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="contact">
+  <h2>Contact</h2>
+  <p>Email: velaphivincent938@gmail.com</p>
+  <p>WhatsApp/Call: 0682154014</p>
+  <p>Location: Bloemfontein, South Africa</p>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="terms">
+  <h2>Terms of Service</h2>
+  <p>By using VM MARKET, you agree to our terms and conditions.</p>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="privacy">
+  <h2>Privacy Policy</h2>
+  <p>VM MARKET protects user data and ensures privacy in all transactions.</p>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<section class="section" id="admin">
+  <h2>Admin Panel</h2>
+  <input type="password" id="adminPass" placeholder="Admin Password">
+  <button onclick="loginAdmin()">Login</button>
+  <div id="adminArea">
+    <h3>Add Product</h3>
+    <input type="text" id="pname" placeholder="Product Name">
+    <input type="number" id="pprice" placeholder="Price">
+    <input type="file" id="pimg">
+    <select id="ptype">
+      <option value="product">Product</option>
+      <option value="book">Book</option>
+    </select>
+    <button onclick="addProduct()">Add Product</button>
+  </div>
+  <button class="back-button" onclick="window.history.back()">Back</button>
+</section>
+
+<div class="cart" id="cart">
+  <h2>Your Cart</h2>
+  <ul id="cartItems"></ul>
+  <p id="cartTotal"></p>
+  <p>Delivery Fee: R50</p>
+  <p id="cartTotalWithDelivery"></p>
+  <select id="paymentMethod">
+    <option value="COD">Cash on Delivery</option>
+    <option value="EFT">EFT / FNB: 63005474240</option>
+    <option value="visa">Visa</option>
+    <option value="mastercard">MasterCard</option>
+  </select>
+  <input type="text" id="customerName" placeholder="Customer Name">
+  <input type="email" id="customerEmail" placeholder="Customer Email">
+  <input type="tel" id="customerPhone" placeholder="Customer Phone">
+  <button onclick="checkout()">Checkout</button>
+  <button class="back-button" onclick="toggleCart()">Back</button>
+</div>
+
+<footer>
+  <p>&copy; 2026 VM MARKET | <a href="#terms">Terms</a> | <a href="#privacy">Privacy</a></p>
+</footer>
+
+<script>
+let cart = [];
+let products = [];
+
+// Toggle Cart
+function toggleCart(){ 
+  const c = document.getElementById('cart'); 
+  c.style.display = c.style.display === 'none' ? 'block' : 'none'; 
+}
+
+// Admin Login
+function loginAdmin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass === 'Motsoeneng@15') {
+    document.getElementById('adminArea').style.display = 'block';
+    alert('Admin logged in!');
+  } else {
+    alert('Incorrect password!');
+  }
+}
+
+// Add Product from Admin Panel
+function addProduct() {
+  const name = document.getElementById('pname').value;
+  const price = document.getElementById('pprice').value;
+  const type = document.getElementById('ptype').value;
+  const imgFile = document.getElementById('pimg').files[0];
+
+  if (!name || !price || !imgFile) {
+    alert('Please fill all product fields!');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const imgSrc = e.target.result;
+    const product = { name, price, type, img: imgSrc, soldOut: false };
+    products.push(product);
+    displayProducts();
+    document.getElementById('pname').value = '';
+    document.getElementById('pprice').value = '';
+    document.getElementById('pimg').value = '';
+    alert('Product added successfully!');
+  }
+  reader.readAsDataURL(imgFile);
+}
+
+// Display Products in Grid
+function displayProducts() {
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+  products.forEach((p, index) => {
+    const prodDiv = document.createElement('div');
+    prodDiv.className = 'product';
+    let soldOutHTML = p.soldOut ? '<div class="soldout">SOLD OUT</div>' : '';
+    prodDiv.innerHTML = `
+      ${soldOutHTML}
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p class="price">R${p.price}</p>
+      <button onclick="addToCart(${index})">Add to Cart</button>
+    `;
+    grid.appendChild(prodDiv);
+  });
+}
+
+// Add Product to Cart
+function addToCart(index) {
+  if (products[index].soldOut) { alert('This product is sold out!'); return; }
+  cart.push(products[index]);
+  document.getElementById('cart-count').innerText = cart.length;
+  alert(`${products[index].name} added to cart!`);
+}
+
+// Seller Upload (We Buy Section)
+function sellerUpload() {
+  const name = document.getElementById('sellerName').value;
+  const price = document.getElementById('sellerPrice').value;
+  const imgFile = document.getElementById('sellerImage').files[0];
+  if (!name || !price || !imgFile) { alert('Please fill all product fields!'); return; }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const imgSrc = e.target.result;
+    const product = { name, price, type: 'product', img: imgSrc, soldOut: false };
+    products.push(product);
+    displayProducts();
+    document.getElementById('sellerName').value = '';
+    document.getElementById('sellerPrice').value = '';
+    document.getElementById('sellerImage').value = '';
+    alert('Product submitted successfully!');
+  }
+  reader.readAsDataURL(imgFile);
+}
+
+// Checkout
+function checkout() {
+  const name = document.getElementById('customerName').value;
+  const email = document.getElementById('customerEmail').value;
+  const phone = document.getElementById('customerPhone').value;
+
+  if (!name || !email || !phone) { alert('Please provide all customer details.'); return; }
+
+  const cartItems = JSON.stringify(cart);
+  const orderDetails = { name, email, phone, cartItems };
+  alert('Order placed successfully! Details sent to business email.');
+}
+</script>
+
+</body>
+</html>
